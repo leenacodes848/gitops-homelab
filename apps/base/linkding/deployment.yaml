@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: linkding
+  name: linkding
+  namespace: linkding
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: linkding
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: linkding
+    spec:
+      securityContext:
+        fsGroup: 33 # www-data group ID
+        runAsUser: 33
+        runAsGroup: 33
+      containers:
+      - image: sissbruecker/linkding:1.47.0
+        name: linkding
+        env:
+        - name: LD_DISABLE_BACKGROUND_TASKS
+          value: "True"
+        ports:
+        - containerPort: 9090
+          name: http
+        securityContext:
+          allowPrivilegeEscalation: false
+        volumeMounts:
+        - name: data
+          mountPath: /etc/linkding/data
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: linkding-data
