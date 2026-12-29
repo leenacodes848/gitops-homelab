@@ -24,7 +24,7 @@ spec:
         - mountPath: /etc/mealie/data
           name: data
         readinessProbe:
-        - httpGet:
+          httpGet:
             path: /health
             port: http
           initialDelaySeconds: 10
