@@ -3,4 +3,4 @@
 creation_rules:
   - path_regex: .*\.sops\.yaml$
     encrypted_regex: ^(data|stringData)$
-    age: age1lt4wu622e2gkjv0czme7xkxa0mjcn0e4unuu7mjja86uzphhrqzq4ngjgm # age1...; safe to commit
+    age: age1q4yfs343pa4wmc7v9dxu9335jukn2mugad6h8cre3gzjvjhczfyq8l8cwf # age1...; safe to commit
