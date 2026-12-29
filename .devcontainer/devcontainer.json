@@ -1,0 +1,54 @@
+// Dev container for app-homelab: cluster tools (kubectl, helm, flux, sops, age, shellcheck) plus neovim.
+// Default shell: bash.
+//
+// To switch to zsh:
+//   1. In "features", uncomment the common-utils block (the 4 lines marked ZSH).
+//   2. In "customizations.vscode.settings", comment out the bash line and uncomment the zsh line below it.
+//   3. In VS Code: Ctrl/Cmd+Shift+P -> "Dev Containers: Rebuild Container" (the shell is set when the container is built).
+// To switch back to bash, reverse steps 1-2 and rebuild.
+{
+  "name": "gitops-homelab",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    // ZSH: uncomment these 4 lines to install zsh and make it the default shell
+    // "ghcr.io/devcontainers/features/common-utils:2": {
+    //   "installZsh": true,
+    //   "configureZshAsDefaultShell": true
+    // },
+    // cluster tools
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": { "minikube": "none" },
+    "ghcr.io/jsburckhardt/devcontainer-features/flux:1": {},
+    "ghcr.io/mpriscella/features/sops:1": {},
+    // GitHub CLI, for opening PRs from the container
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+    // neovim 
+    // "ghcr.io/devcontainers-extra/features/neovim-homebrew:1": {}
+  },
+  // install using script, includes neovim, age (SOPS keys) and shellcheck from Ubuntu's package list
+  "postCreateCommand": "bash .devcontainer/post-create",
+  // The host's kubeconfig, read-only. It is never committed
+  // must be set or devcontainer can't connect to kubernetes API
+  "containerEnv": { "KUBECONFIG": "kubeconfig.yaml" },
+  "mounts": [
+    "source=${localEnv:HOME}/.kube,target=/home/vscode/.kube,type=bind,readonly",
+    // The host's Cloudflare Tunnel login and credentials. Read-write so `cloudflared tunnel login`
+    // and `tunnel create` can save files. Never copied into the repo.
+    // ~/.cloudflared must exist on the host (mkdir -p ~/.cloudflared) or the container won't start.
+    "source=${localEnv:HOME}/.cloudflared,target=/home/vscode/.cloudflared,type=bind"
+  ],
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+        // ZSH: comment out the bash line above and uncomment this one
+        // "terminal.integrated.defaultProfile.linux": "zsh"
+      },
+      "extensions": [
+        "redhat.vscode-yaml",
+        "ms-kubernetes-tools.vscode-kubernetes-tools",
+        "timonwong.shellcheck",
+        "ms-vscode-remote.remote-containers"
+      ]
+    }
+  }
+}
