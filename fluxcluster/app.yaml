@@ -1,0 +1,22 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps
+  namespace: flux-system
+spec:
+  # dependsOn:
+  #   - name: infra-configs
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/local-hadronair
+  prune: true
+  # Decrypt *.sops.yaml files with the sops-age key
+  # this needs to be created in the cluster
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
