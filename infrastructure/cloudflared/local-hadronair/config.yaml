@@ -1,0 +1,12 @@
+tunnel: 24ecf188-234a-4869-8459-e5647663324d
+credentials-file: /etc/cloudflared/creds/credentials.json
+metrics: 0.0.0.0:2000
+no-autoupdate: true
+
+ingress:
+  - hostname: linkding.leenalee.stream
+    service: http://traefik.traefik.svc.cluster.local:80
+  - hostname: mealie.leenalee.stream
+    service: http://traefik.traefik.svc.cluster.local:80
+  # Required last rule: anything not listed above gets a 404
+  - service: http_status:404
