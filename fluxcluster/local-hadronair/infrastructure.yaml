@@ -12,7 +12,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./infra/controllers/local-hadronair
+  path: ./infrastructure/controllers/local-hadronair
   prune: true
   wait: true #ready only when traefik is installed and healthy
 
