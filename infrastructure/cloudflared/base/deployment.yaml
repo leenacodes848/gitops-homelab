@@ -67,4 +67,4 @@ spec:
             name: cloudflared-config
         - name: creds
           secret:
-            secretName: tunnel-credentials
+            secretName: cloudflare-tunnel-credentials
