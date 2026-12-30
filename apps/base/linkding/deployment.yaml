@@ -24,11 +24,6 @@ spec:
       containers:
       - image: sissbruecker/linkding:1.47.0
         name: linkding
-        envFrom:
-        # - configMapRef:
-        #     name: linkding-configmap
-        - secretRef:
-            name: linkding-secrets
         env:
         - name: LD_DISABLE_BACKGROUND_TASKS
           value: "True"

@@ -4,3 +4,24 @@ namespace: linkding
 resources:
   - ../../base/linkding/
   - secrets.sops.yaml
+  - httproute.yaml
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: linkding
+        namespace: linkding
+      spec:
+        template:
+          spec:
+            containers:
+              - name: linkding
+                env:
+                  - name: LD_CSRF_TRUSTED_ORIGINS
+                    value: https://linkding.leenalee.stream
+                envFrom:
+                  # - configMapRef:
+                  #     name: linkding-configmap
+                  - secretRef:
+                      name: linkding-secrets
