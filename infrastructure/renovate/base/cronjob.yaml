@@ -1,0 +1,104 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: renovate
+spec:
+  schedule: "@hourly"
+  concurrencyPolicy: Forbid # skip a run if the last one is still going
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1 # retry once; the next hour tries again anyway
+      activeDeadlineSeconds: 1800
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false # Renovate never talks to Kubernetes
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 12021 # the image's built-in user
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            # 1. Swap the app's private key for a GitHub token that lasts one hour
+            - name: github-token
+              image: renovate/renovate:45.40.2@sha256:a850401774638d4f30761c02999134b5555eb820335a389c5238113ad0e1e0e0
+              command:
+                - node
+                - -e
+                - |
+                  const { createPrivateKey, sign } = require("node:crypto");
+                  const repo = "leenacodes848/gitops-homelab", api = "https://api.github.com";
+                  const key = createPrivateKey(Buffer.from(process.env.GITHUB_APP_KEY, "base64"));
+                  const now = Math.floor(Date.now() / 1000);
+                  const part = (x) => Buffer.from(JSON.stringify(x)).toString("base64url");
+                  const claims = { iss: process.env.GITHUB_APP_CLIENT_ID, iat: now - 60, exp: now + 540 };
+                  const body = part({ alg: "RS256", typ: "JWT" }) + "." + part(claims);
+                  const jwt = body + "." + sign("RSA-SHA256", Buffer.from(body), key).toString("base64url");
+                  const call = async (method, path) => {
+                    const headers = { authorization: `Bearer ${jwt}`, accept: "application/vnd.github+json" };
+                    const res = await fetch(api + path, { method, headers });
+                    if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${path}`);
+                    return res.json();
+                  };
+                  (async () => {
+                    const { id } = await call("GET", `/repos/${repo}/installation`);
+                    const { token } = await call("POST", `/app/installations/${id}/access_tokens`);
+                    require("node:fs").writeFileSync("/token/token", token, { mode: 0o600 });
+                    console.log("token ok");
+                  })();
+              env:
+                - name: GITHUB_APP_CLIENT_ID
+                  valueFrom:
+                    configMapKeyRef:
+                      name: renovate-configmap
+                      key: GITHUB_APP_CLIENT_ID
+                - name: GITHUB_APP_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: renovate-secrets
+                      key: GITHUB_APP_KEY
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: token
+                  mountPath: /token
+          containers:
+            # 2. Run Renovate with that token. This container never sees the private key
+            - name: renovate
+              image: renovate/renovate:45.40.2@sha256:a850401774638d4f30761c02999134b5555eb820335a389c5238113ad0e1e0e0
+              command:
+                - bash
+                - -ec
+                - |
+                  RENOVATE_TOKEN="$(cat /token/token)"
+                  export RENOVATE_TOKEN
+                  exec renovate-entrypoint.sh renovate leenacodes848/gitops-homelab
+              envFrom:
+                - configMapRef:
+                    name: renovate-configmap
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  memory: 1Gi
+              volumeMounts:
+                - name: work
+                  mountPath: /tmp/renovate
+                - name: token
+                  mountPath: /token
+                  readOnly: true
+          volumes:
+            - name: work
+              emptyDir: {}
+            - name: token
+              emptyDir:
+                medium: Memory # kept in memory, never written to disk

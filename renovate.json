@@ -1,0 +1,27 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "docker:pinDigests"],
+  "enabledManagers": ["kubernetes", "flux"],
+  "kubernetes": {
+    "managerFilePatterns": ["/^(apps|infrastructure)/.+\\.ya?ml$/"]
+  },
+  "flux": {
+    "managerFilePatterns": ["/^infrastructure/.+\\.ya?ml$/"]
+  },
+  "ignorePaths": ["fluxcluster/**", "**/*.sops.yaml"],
+  "minimumReleaseAge": "7 days",
+  "prHourlyLimit": 5,
+  "packageRules": [
+    {
+      "description": "Renovate releases many times a week, so update it on Mondays only",
+      "matchPackageNames": ["renovate/renovate"],
+      "schedule": ["* * * * 1"]
+    },
+    {
+      "description": "These apps keep data in a database that an update can change",
+      "matchPackageNames": ["sissbruecker/linkding", "hkotel/mealie"],
+      "addLabels": ["backup-first"],
+      "prBodyNotes": ["⚠️ **Run a backup before merging.** Reverting this PR does not undo database changes."]
+    }
+  ]
+}

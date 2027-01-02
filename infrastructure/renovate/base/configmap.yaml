@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: renovate-configmap
+data:
+  GITHUB_APP_CLIENT_ID: Iv23liJmeEKBsLtcE9Mo
+  RENOVATE_PLATFORM: github
+  RENOVATE_AUTODISCOVER: "false" # only the repo named in cronjob.yaml
+  RENOVATE_ONBOARDING: "false" 
+  LOG_LEVEL: info # change to debug when troubleshooting
