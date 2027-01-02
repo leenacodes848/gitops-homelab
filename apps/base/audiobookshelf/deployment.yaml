@@ -20,7 +20,7 @@ spec:
         runAsUser: 1000
         runAsGroup: 1000
       containers:
-      - image: advplyr/audiobookshelf:v3.01
+      - image: advplyr/audiobookshelf:3.0.1
         name: audiobookshelf
         envFrom:
         - configMapRef:
@@ -36,7 +36,7 @@ spec:
           name: audiobookshelf-metadata
         - mountPath: /audiobooks
           name: audiobookshelf-audiobooks
-          
+
       volumes:
         - name: audiobookshelf-config
           persistentVolumeClaim:
