@@ -1,0 +1,62 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: audiobookshelf-backup
+  namespace: audiobookshelf
+spec:
+  schedule: "30 3 * * 0" # every 7 days: Sundays, at 3:30 AM
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid # never run two backups at once
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2 # retry twice, then mark the job failed
+      activeDeadlineSeconds: 1800
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false # the backup never talks to Kubernetes
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1002 # the same user that owns the app's files
+            runAsGroup: 1002
+            fsGroup: 1002
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            # Encrypt audiobookshelf's own backup files and upload them
+            - name: upload
+              image: restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+              command:
+                - sh
+                - -ec
+                - |
+                  cd /metadata
+                  # Fail if there is no backup from the last 8 days
+                  [ -n "$(find backups -name '*.audiobookshelf' -mtime -8)" ] || {
+                    echo "No recent backup. Turn on automatic backups in audiobookshelf."; exit 1; }
+                  restic cat config >/dev/null 2>&1 || restic init
+                  restic backup --host audiobookshelf backups
+              env:
+                - name: RESTIC_CACHE_DIR
+                  value: /scratch/.cache
+              envFrom:
+                - secretRef:
+                    name: audiobookshelf-backup-secrets
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: metadata
+                  mountPath: /metadata
+                  readOnly: true
+                - name: scratch
+                  mountPath: /scratch
+          volumes:
+            - name: metadata
+              persistentVolumeClaim:
+                claimName: audiobookshelf-metadata
+            - name: scratch
+              emptyDir: {}

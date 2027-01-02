@@ -5,3 +5,5 @@ resources:
   - ../../base/audiobookshelf/
   - media-storage.yaml
   - httproute.yaml
+  - backup.yaml
+  - backup-secrets.sops.yaml

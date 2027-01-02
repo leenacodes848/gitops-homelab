@@ -19,7 +19,7 @@
     },
     {
       "description": "These apps keep data in a database that an update can change",
-      "matchPackageNames": ["sissbruecker/linkding", "hkotel/mealie"],
+      "matchPackageNames": ["sissbruecker/linkding", "hkotel/mealie", "advplyr/audiobookshelf"],
       "addLabels": ["backup-first"],
       "prBodyNotes": ["⚠️ **Run a backup before merging.** Reverting this PR does not undo database changes."]
     }
