@@ -1,0 +1,12 @@
+# Answers only for names ending in home.arpa. Everything else is refused.
+home.arpa:1053 {
+    errors
+    ready
+    hosts {
+        100.94.151.59 linkding-local-hadronair.home.arpa
+        100.94.151.59 mealie-local-hadronair.home.arpa
+        100.94.151.59 audiobookshelf-local-hadronair.home.arpa
+        100.94.151.59 grafana-local-hadronair.home.arpa
+        ttl 300
+    }
+}

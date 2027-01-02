@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: home-dns
+resources:
+  - ../base
+configMapGenerator:
+  - name: home-dns-config
+    files:
+      - Corefile
+patches:
+  # Listen on port 53 of the server's Tailscale address, and nowhere else
+  - patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/ports/0/hostPort
+        value: 53
+      - op: add
+        path: /spec/template/spec/containers/0/ports/0/hostIP
+        value: 100.94.151.59
+      - op: add
+        path: /spec/template/spec/containers/0/ports/1/hostPort
+        value: 53
+      - op: add
+        path: /spec/template/spec/containers/0/ports/1/hostIP
+        value: 100.94.151.59
+    target:
+      kind: Deployment
+      name: home-dns
