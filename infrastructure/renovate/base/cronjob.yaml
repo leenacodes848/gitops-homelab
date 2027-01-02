@@ -23,7 +23,7 @@ spec:
           initContainers:
             # 1. Swap the app's private key for a GitHub token that lasts one hour
             - name: github-token
-              image: renovate/renovate:45.40.2@sha256:a850401774638d4f30761c02999134b5555eb820335a389c5238113ad0e1e0e0
+              image: renovate/renovate:45.54.6@sha256:44438e260bfb273a4cadea167296ab6fb58c0ce9803c11bd908332c1791a3edd
               command:
                 - node
                 - -e
@@ -69,7 +69,7 @@ spec:
           containers:
             # 2. Run Renovate with that token. This container never sees the private key
             - name: renovate
-              image: renovate/renovate:45.40.2@sha256:a850401774638d4f30761c02999134b5555eb820335a389c5238113ad0e1e0e0
+              image: renovate/renovate:45.54.6@sha256:44438e260bfb273a4cadea167296ab6fb58c0ce9803c11bd908332c1791a3edd
               command:
                 - bash
                 - -ec
