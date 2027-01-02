@@ -21,7 +21,8 @@ patches:
               - name: linkding
                 env:
                   - name: LD_CSRF_TRUSTED_ORIGINS
-                    value: https://linkding.leenalee.stream
+                    value: http://linkding-local-hadronair.home.arpa
+                    # value: https://linkding.leenalee.stream # public, needs the tunnel
                 envFrom:
                   # - configMapRef:
                   #     name: linkding-configmap

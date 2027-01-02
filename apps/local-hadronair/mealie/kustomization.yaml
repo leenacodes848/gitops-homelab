@@ -19,4 +19,5 @@ patches:
               - name: mealie
                 env:
                   - name: BASE_URL
-                    value: https://mealie.leenalee.stream
+                    value: http://mealie-local-hadronair.home.arpa
+                    # value: https://mealie.leenalee.stream # public, needs the tunnel

@@ -7,7 +7,8 @@ spec:
     - name: traefik-gateway
       namespace: traefik
   hostnames:
-    - linkding.leenalee.stream
+    - linkding-local-hadronair.home.arpa # home network and Tailscale only
+    # - linkding.leenalee.stream # public, needs the tunnel
   rules:
     - backendRefs:
         - name: linkding

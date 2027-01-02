@@ -7,7 +7,8 @@ spec:
     - name: traefik-gateway
       namespace: traefik
   hostnames:
-    - mealie.leenalee.stream
+    - mealie-local-hadronair.home.arpa # home network and Tailscale only
+    # - mealie.leenalee.stream # public, needs the tunnel
   rules:
     - backendRefs:
         - name: mealie
