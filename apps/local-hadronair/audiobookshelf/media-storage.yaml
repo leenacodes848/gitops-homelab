@@ -1,0 +1,29 @@
+# The audiobooks folder on this server's external drive
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: audiobookshelf-media
+spec:
+  capacity:
+    storage: 50Gi # a label, not a limit
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain # never delete the files
+  storageClassName: "" # made by hand, not by local-path
+  hostPath:
+    path: /mnt/mypassport2tb/audiobookshelf-media
+    type: Directory # don't start if the folder is missing, such as when the drive is unplugged
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: audiobookshelf-media
+  namespace: audiobookshelf
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  volumeName: audiobookshelf-media # use exactly the volume above
+  resources:
+    requests:
+      storage: 50Gi

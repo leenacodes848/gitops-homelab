@@ -10,15 +10,17 @@ spec:
   selector:
     matchLabels:
       app: audiobookshelf
+  strategy:
+    type: Recreate # stop the old pod first, so two never open the same database
   template:
     metadata:
       labels:
         app: audiobookshelf
     spec:
       securityContext:
-        fsGroup: 1000
-        runAsUser: 1000
-        runAsGroup: 1000
+        fsGroup: 1002
+        runAsUser: 1002
+        runAsGroup: 1002
       containers:
       - image: advplyr/audiobookshelf:3.0.1
         name: audiobookshelf
@@ -29,24 +31,33 @@ spec:
         - name: http
           containerPort: 3005
           protocol: TCP
+        securityContext:
+          allowPrivilegeEscalation: false
         volumeMounts:
         - mountPath: /config
           name: audiobookshelf-config
         - mountPath: /metadata
           name: audiobookshelf-metadata
         - mountPath: /audiobooks
-          name: audiobookshelf-audiobooks
-
+          name: audiobookshelf-media
+        readinessProbe:
+          httpGet:
+            path: /healthcheck
+            port: http
+          initialDelaySeconds: 10
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
       volumes:
-        - name: audiobookshelf-config
-          persistentVolumeClaim:
-            claimName: audiobookshelf-config
-        - name: audiobookshelf-metadata
-          persistentVolumeClaim:
-            claimName: audiobookshelf-metadata
-        - name: audiobookshelf-audiobooks
-          persistentVolumeClaim:
-            claimName: audiobookshelf-audiobooks
-      
-      restartPolicy: Always
-
+      - name: audiobookshelf-config
+        persistentVolumeClaim:
+          claimName: audiobookshelf-config
+      - name: audiobookshelf-metadata
+        persistentVolumeClaim:
+          claimName: audiobookshelf-metadata
+      - name: audiobookshelf-media # the external drive, set up in step 6
+        persistentVolumeClaim:
+          claimName: audiobookshelf-media
