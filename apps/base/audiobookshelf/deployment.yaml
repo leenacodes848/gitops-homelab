@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: audiobookshelf
+  name: audiobookshelf
+  namespace: audiobookshelf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: audiobookshelf
+  template:
+    metadata:
+      labels:
+        app: audiobookshelf
+    spec:
+      securityContext:
+        fsGroup: 1000
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+      - image: advplyr/audiobookshelf:v3.01
+        name: audiobookshelf
+        envFrom:
+        - configMapRef:
+            name: audiobookshelf-configmap
+        ports:
+        - name: http
+          containerPort: 3005
+          protocol: TCP
+        volumeMounts:
+        - mountPath: /config
+          name: audiobookshelf-config
+        - mountPath: /metadata
+          name: audiobookshelf-metadata
+        - mountPath: /audiobooks
+          name: audiobookshelf-audiobooks
+          
+      volumes:
+        - name: audiobookshelf-config
+          persistentVolumeClaim:
+            claimName: audiobookshelf-config
+        - name: audiobookshelf-metadata
+          persistentVolumeClaim:
+            claimName: audiobookshelf-metadata
+        - name: audiobookshelf-audiobooks
+          persistentVolumeClaim:
+            claimName: audiobookshelf-audiobooks
+      
+      restartPolicy: Always
+
