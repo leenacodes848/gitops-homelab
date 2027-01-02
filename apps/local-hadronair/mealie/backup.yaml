@@ -29,7 +29,7 @@ spec:
           initContainers:
             # 1. Copy the database and uploaded files while the app keeps running
             - name: snapshot
-              image: hkotel/mealie:v3.33.0
+              image: hkotel/mealie:v3.33.0@sha256:43e341f29ce3929e90ba3492e6f72046793bb18833d81138b0b0149903882392
               command:
                 - python
                 - -c
