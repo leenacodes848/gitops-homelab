@@ -1,0 +1,89 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mealie-backup
+  namespace: mealie
+spec:
+  # Keep one schedule line active, and a # in front of the other
+  schedule: "20 3 * * 0" # every 7 days: Sundays, just after 3 AM
+  # schedule: "20 3 * * *" # every night, just after 3 AM
+  timeZone: America/New_York # change to yours, such as America/New_York
+  concurrencyPolicy: Forbid # never run two backups at once
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2 # retry twice, then mark the job failed
+      activeDeadlineSeconds: 1800
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false # the backup never talks to Kubernetes
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 911 # the same user that owns the app's files
+            runAsGroup: 911
+            fsGroup: 911
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            # 1. Copy the database and uploaded files while the app keeps running
+            - name: snapshot
+              image: hkotel/mealie:v3.33.0
+              command:
+                - python
+                - -c
+                - |
+                  import os, shutil, sqlite3
+                  src, dst = "/app/data", "/scratch/data"
+                  db, uploads = "mealie.db", ["recipes", "users"] # the only things backed up
+                  os.makedirs(dst)
+                  # SQLite's own backup method, safe while the app is writing
+                  live, copy = sqlite3.connect(f"{src}/{db}"), sqlite3.connect(f"{dst}/{db}")
+                  live.backup(copy)
+                  check = copy.execute("PRAGMA integrity_check").fetchone()[0]
+                  assert check == "ok", check
+                  live.close(), copy.close()
+                  for folder in uploads:
+                      if os.path.isdir(f"{src}/{folder}"):
+                          shutil.copytree(f"{src}/{folder}", f"{dst}/{folder}")
+                  print("snapshot ok:", sorted(os.listdir(dst)))
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: data
+                  mountPath: /app/data
+                - name: scratch
+                  mountPath: /scratch
+          containers:
+            # 2. Encrypt the copy and upload it. This container never sees the live data
+            - name: upload
+              image: restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+              command:
+                - sh
+                - -ec
+                - |
+                  restic cat config >/dev/null 2>&1 || restic init
+                  cd /scratch
+                  restic backup --host mealie data
+              env:
+                - name: RESTIC_CACHE_DIR
+                  value: /scratch/.cache
+              envFrom:
+                - secretRef:
+                    name: mealie-backup-secrets
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: scratch
+                  mountPath: /scratch
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: mealie-data
+            - name: scratch
+              emptyDir: {}

@@ -4,6 +4,8 @@ namespace: mealie
 resources:
   - ../../base/mealie/
   - httproute.yaml
+  - backup.yaml
+  - backup-secrets.sops.yaml
 patches:
   - patch: |-
       apiVersion: apps/v1

@@ -5,6 +5,8 @@ resources:
   - ../../base/linkding/
   - secrets.sops.yaml
   - httproute.yaml
+  - backup.yaml
+  - backup-secrets.sops.yaml
 patches:
   - patch: |-
       apiVersion: apps/v1
