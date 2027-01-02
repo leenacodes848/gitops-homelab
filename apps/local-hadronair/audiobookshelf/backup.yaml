@@ -4,7 +4,7 @@ metadata:
   name: audiobookshelf-backup
   namespace: audiobookshelf
 spec:
-  schedule: "30 3 * * 0" # every 7 days: Sundays, at 3:30 AM
+  schedule: "30 3 1,15 * *" # twice a month: the 1st and 15th, at 3:30 AM
   timeZone: America/New_York
   concurrencyPolicy: Forbid # never run two backups at once
   successfulJobsHistoryLimit: 3
